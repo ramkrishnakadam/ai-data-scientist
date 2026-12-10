@@ -1,0 +1,16 @@
+pandas
+numpy
+scikit-learn
+pydantic>=2
+joblib
+pyyaml
+pyarrow
+kaggle
+six
+python-slugify
+python-dateutil
+requests
+tqdm
+bleach
+pytest
+# optional: optuna, mlflow, langgraph, torch, anthropic

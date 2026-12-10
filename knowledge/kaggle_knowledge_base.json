@@ -1,0 +1,162 @@
+{
+  "yasserh/titanic-dataset::binary_classification": {
+    "updated": "2026-11-30 11:11:50",
+    "notebooks": [
+      {
+        "ref": "abhishek0032/titanic-survival-prediction-feature-engineering",
+        "title": "\u2693Titanic Survival Prediction:Feature Engineering\ud83d\udea2",
+        "author": "abhishek0032",
+        "url": "https://www.kaggle.com/code/abhishek0032/titanic-survival-prediction-feature-engineering",
+        "score": null,
+        "techniques": [
+          "ensemble",
+          "gradient_boosting",
+          "hyperparameter_search",
+          "kfold_cv"
+        ],
+        "models": [
+          "decision_tree",
+          "knn",
+          "linear",
+          "logistic_regression",
+          "random_forest",
+          "svm",
+          "xgboost"
+        ]
+      },
+      {
+        "ref": "jemmajohnmei/maths-into-ai-titanic",
+        "title": "Maths-into-AI-Titanic",
+        "author": "jemmajohnmei",
+        "url": "https://www.kaggle.com/code/jemmajohnmei/maths-into-ai-titanic",
+        "score": null,
+        "techniques": [],
+        "models": []
+      },
+      {
+        "ref": "zabihullah18/seaborn-tutorial",
+        "title": "\ud83d\udcca Seaborn Tutorial \ud83d\udccc",
+        "author": "zabihullah18",
+        "url": "https://www.kaggle.com/code/zabihullah18/seaborn-tutorial",
+        "score": null,
+        "techniques": [],
+        "models": []
+      },
+      {
+        "ref": "jeevikasharma2003/who-survived-the-titanic-ml-approach",
+        "title": "Who Survived the Titanic\ud83d\udea2? ML Approach \ud83d\udedf\u2693",
+        "author": "jeevikasharma2003",
+        "url": "https://www.kaggle.com/code/jeevikasharma2003/who-survived-the-titanic-ml-approach",
+        "score": null,
+        "techniques": [
+          "class_weights",
+          "ensemble",
+          "gradient_boosting",
+          "hyperparameter_search",
+          "kfold_cv"
+        ],
+        "models": [
+          "decision_tree",
+          "knn",
+          "logistic_regression",
+          "random_forest",
+          "svm"
+        ]
+      },
+      {
+        "ref": "mohamedhany777/project-titanic",
+        "title": "project_titanic",
+        "author": "mohamedhany777",
+        "url": "https://www.kaggle.com/code/mohamedhany777/project-titanic",
+        "score": null,
+        "techniques": [
+          "ensemble",
+          "gradient_boosting"
+        ],
+        "models": [
+          "catboost",
+          "decision_tree",
+          "knn",
+          "lightgbm",
+          "logistic_regression",
+          "random_forest",
+          "svm",
+          "xgboost"
+        ]
+      }
+    ]
+  },
+  "uciml/breast-cancer-wisconsin-data::binary_classification": {
+    "updated": "2026-12-09 22:09:27",
+    "notebooks": [
+      {
+        "ref": "kanncaa1/feature-selection-and-data-visualization",
+        "title": "Feature Selection and Data Visualization",
+        "author": "kanncaa1",
+        "url": "https://www.kaggle.com/code/kanncaa1/feature-selection-and-data-visualization",
+        "score": null,
+        "techniques": [
+          "kfold_cv"
+        ],
+        "models": [
+          "random_forest"
+        ]
+      },
+      {
+        "ref": "buddhiniw/breast-cancer-prediction",
+        "title": "Breast cancer prediction",
+        "author": "buddhiniw",
+        "url": "https://www.kaggle.com/code/buddhiniw/breast-cancer-prediction",
+        "score": null,
+        "techniques": [
+          "kfold_cv"
+        ],
+        "models": [
+          "decision_tree",
+          "logistic_regression",
+          "random_forest"
+        ]
+      },
+      {
+        "ref": "kanncaa1/statistical-learning-tutorial-for-beginners",
+        "title": "Statistical Learning Tutorial for Beginners",
+        "author": "kanncaa1",
+        "url": "https://www.kaggle.com/code/kanncaa1/statistical-learning-tutorial-for-beginners",
+        "score": null,
+        "techniques": [],
+        "models": []
+      },
+      {
+        "ref": "gargmanish/basic-machine-learning-with-cancer",
+        "title": "Basic Machine Learning with Cancer",
+        "author": "gargmanish",
+        "url": "https://www.kaggle.com/code/gargmanish/basic-machine-learning-with-cancer",
+        "score": null,
+        "techniques": [
+          "hyperparameter_search",
+          "kfold_cv"
+        ],
+        "models": [
+          "decision_tree",
+          "knn",
+          "logistic_regression",
+          "random_forest",
+          "svm"
+        ]
+      },
+      {
+        "ref": "kanncaa1/logistic-regression-implementation",
+        "title": "Logistic Regression Implementation",
+        "author": "kanncaa1",
+        "url": "https://www.kaggle.com/code/kanncaa1/logistic-regression-implementation",
+        "score": null,
+        "techniques": [
+          "log_transform"
+        ],
+        "models": [
+          "logistic_regression"
+        ]
+      }
+    ]
+  }
+}

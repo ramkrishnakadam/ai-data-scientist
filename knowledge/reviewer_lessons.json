@@ -1,0 +1,20 @@
+[
+  {
+    "id": "ensemble:general:binary_classification",
+    "rule": "On binary classification tabular data, top notebooks use ensemble; check the plan includes it.",
+    "evidence": [
+      "abhishek0032/titanic-survival-prediction-feature-engineering",
+      "jeevikasharma2003/who-survived-the-titanic-ml-approach",
+      "mohamedhany777/project-titanic"
+    ],
+    "confidence": 0.6,
+    "status": "standing",
+    "applies_when": {
+      "problem_type": [
+        "binary_classification"
+      ]
+    },
+    "expects": "ensemble",
+    "action": "add_ensemble"
+  }
+]

@@ -1,0 +1,17 @@
+max_iterations: 5
+time_budget_minutes: null
+seed: 42
+holdout_fraction: 0.15
+validation_fraction: 0.2
+epsilon: 0.002            # min improvement before early stop (2 consecutive stalls)
+search_iterations: 8      # random-search draws per model
+cv_folds: 3
+cv_dev_folds: 5      # repeated CV over all non-holdout rows scores and ranks models
+cv_dev_repeats: 2
+worker_timeout_seconds: 900
+require_benchmarker: false  # if true, APPROVED needs a Benchmarker with real Kaggle data
+min_lesson_citations: 2
+cache_dir: data
+runs_dir: runs
+knowledge_dir: knowledge
+iteration_notebooks: true   # write a template-style notebook for every iteration

@@ -24,13 +24,29 @@ PLANNER_ACTIONS = {
     "drop_column", "add_model", "add_gradient_boosting", "add_ensemble", "increase_search",
     "apply_log_transform", "engineer_features", "regularize",
 }
+# What each action does in the Planner, so suggestions match real behaviour.
+ACTION_HELP = {
+    "use_stratified_split": "switch a plain random/kfold split to stratified (no-op if already stratified)",
+    "use_kfold": "switch a single split to K-fold (no-op if already K-fold)",
+    "use_group_split": "group split on params.column (an entity id column)",
+    "use_time_split": "time-ordered split on params.column (a datetime column)",
+    "add_class_weights": "balanced class weights for classifiers",
+    "drop_column": "drop params.column from the features",
+    "add_model": "add params.name, one of: logistic_regression, decision_tree, random_forest, gradient_boosting, neural_network, voting_ensemble (regression: linear_regression, ridge, ...)",
+    "add_gradient_boosting": "add gradient_boosting", "add_ensemble": "add a soft-voting ensemble of the plan's models",
+    "increase_search": "double the random-search draws per model (cap 24)",
+    "apply_log_transform": "log1p every non-negative numeric feature with |skew| > 1",
+    "engineer_features": "derive generic row-wise features (text tokens, code prefixes, missing flags, counts)",
+    "regularize": "narrow tree/boosting/neural-net search spaces to shallower, more regularized settings (does NOT change logistic regression)",
+}
 # Rule requests that fix leakage or split validity: the critic may never cancel these.
 PROTECTED_ACTIONS = {"drop_column", "use_time_split", "use_group_split", "use_stratified_split"}
 
 SYSTEM = """You are a senior data scientist giving a second opinion on one iteration of an automated ML pipeline.
 Rule-based checks have already run. Your job: catch what generic rules miss given THIS dataset and goal.
 - Point out real risks (domain fit of the metric, redundant features, small-sample uncertainty, suspicious results).
-- Suggest changes only from the allowed action list, with specific params where needed.
+- Suggest changes only from allowed_actions, and only when that action's described effect is what you want
+  (if no action does what you want, say it in domain_notes instead). Never suggest a no-op.
 - If a rule-based change request clearly does not fit this data, list it under "cancel" with a reason.
 - Be concrete and brief. Do not restate findings the rules already made. Do not invent numbers.
 Return ONLY a JSON object:
@@ -69,6 +85,10 @@ def build_context(req: UserRequest, plan: Plan, w: WorkerOutput, pre: ReviewerOu
                  "class_weight_balanced": plan.class_weight_balanced, "models": [m.name for m in plan.models],
                  "features": _feature_summary(plan),
                  "engineered_features": [e.name for e in plan.engineered_features]},
+        "evaluation": {"train_rows": w.split_summary.get("train_rows"), "validation_rows": w.split_summary.get("val_rows"),
+                       "holdout_rows": max((profile.get("n_rows") or 0) - (w.split_summary.get("train_rows") or 0) - (w.split_summary.get("val_rows") or 0), 0) or None,
+                       "note": "All metrics below are from training and the validation split (single split) or cross-validation over non-holdout rows. "
+                               "The holdout is sealed and its results are NOT shown to you; never describe these numbers as holdout results."},
         "results": [{"model": r.name, "val": _r(r.metrics.get(plan.primary_metric)), "train": _r(r.train_metrics.get(plan.primary_metric)),
                      "cv_mean": _r(r.cv_dev_mean if r.cv_dev_mean is not None else r.cv_scores_mean),
                      "cv_std": _r(r.cv_dev_std if r.cv_dev_std is not None else r.cv_scores_std),
@@ -77,7 +97,7 @@ def build_context(req: UserRequest, plan: Plan, w: WorkerOutput, pre: ReviewerOu
         "untuned_defaults": [{"model": b.get("name"), "cv_mean": _r(b.get("cv_dev_mean"))} for b in w.reference_baselines],
         "rule_findings": [{"check": f.check, "severity": f.severity.value, "evidence": f.evidence} for f in pre.findings],
         "rule_change_requests": [{"action": c.action, "source": c.source, "detail": c.detail} for c in pre.change_requests],
-        "allowed_actions": sorted(PLANNER_ACTIONS),
+        "allowed_actions": ACTION_HELP,
     }
 
 

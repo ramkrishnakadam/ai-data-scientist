@@ -15,4 +15,6 @@ cache_dir: data
 runs_dir: runs
 knowledge_dir: knowledge
 iteration_notebooks: true   # write a template-style notebook for every iteration
+llm_backend: auto           # auto = ANTHROPIC_API_KEY if set, else the Claude Code CLI (your Claude login), else none
+llm_model: null             # e.g. sonnet / opus for claude_code, or a full model id; null = backend default
 llm_critic: true            # advisory LLM second opinion each iteration; only runs when ANTHROPIC_API_KEY is set

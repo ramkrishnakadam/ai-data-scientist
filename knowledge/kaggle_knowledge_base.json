@@ -87,7 +87,7 @@
     ]
   },
   "uciml/breast-cancer-wisconsin-data::binary_classification": {
-    "updated": "2026-12-09 22:09:27",
+    "updated": "2026-12-10 12:07:25",
     "notebooks": [
       {
         "ref": "kanncaa1/feature-selection-and-data-visualization",

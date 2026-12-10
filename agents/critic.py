@@ -44,6 +44,16 @@ def _r(x, n=4):
     return round(x, n) if isinstance(x, float) else x
 
 
+def _feature_summary(plan: Plan) -> dict:
+    """Every column's treatment, grouped so the model sees the whole plan (all used columns, not just exceptions)."""
+    used = [a for a in plan.feature_plan if a.action == "use"]
+    group = lambda attr: {v: [a.column for a in used if getattr(a, attr) == v] for v in {getattr(a, attr) for a in used} if v}
+    return {"n_used": len(used), "used_columns": [a.column for a in used],
+            "dropped": {a.column: a.reason for a in plan.feature_plan if a.action != "use"},
+            "imputation": group("imputation"), "scaling": group("scaling"), "encoding": group("encoding"), "transform": group("transform"),
+            "note": "Preprocessing is a scikit-learn Pipeline fitted inside each training fold."}
+
+
 def build_context(req: UserRequest, plan: Plan, w: WorkerOutput, pre: ReviewerOutput, profile: dict) -> dict:
     cols = {}
     for c, info in list(profile.get("columns", {}).items())[:60]:
@@ -57,8 +67,7 @@ def build_context(req: UserRequest, plan: Plan, w: WorkerOutput, pre: ReviewerOu
                  "datetime_columns": profile.get("datetime_columns"), "leakage_suspects": profile.get("leakage_suspects")},
         "plan": {"split": plan.split_strategy.type, "holdout_fraction": plan.holdout_fraction,
                  "class_weight_balanced": plan.class_weight_balanced, "models": [m.name for m in plan.models],
-                 "features": [{"column": a.column, "action": a.action, "transform": a.transform} for a in plan.feature_plan
-                              if a.action != "use" or a.transform],
+                 "features": _feature_summary(plan),
                  "engineered_features": [e.name for e in plan.engineered_features]},
         "results": [{"model": r.name, "val": _r(r.metrics.get(plan.primary_metric)), "train": _r(r.train_metrics.get(plan.primary_metric)),
                      "cv_mean": _r(r.cv_dev_mean if r.cv_dev_mean is not None else r.cv_scores_mean),

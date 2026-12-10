@@ -46,13 +46,13 @@ def _diff(old: Plan | None, new: Plan) -> list[str]:
 
 
 def run(req: UserRequest, cfg: dict | None = None, llm: LLMClient | None = None, kaggle=None, log=print) -> RunState:
-    cfg = cfg or load_config(); llm = llm or get_llm()
+    cfg = cfg or load_config(); llm = llm or get_llm(cfg.get("llm_backend", "auto"), cfg.get("llm_model"))
     max_it = req.max_iterations or cfg["max_iterations"]
     t_start = time.time()
     planner, worker = Planner(cfg, llm, kaggle), Worker(cfg)
     reviewer, bench = Reviewer(cfg, cfg["knowledge_dir"], llm), Benchmarker(cfg, cfg["knowledge_dir"], kaggle)
     critic = Critic(cfg, llm)
-    log(f"[critic] LLM critic {'on (' + getattr(llm, 'model', '') + ')' if critic.enabled else 'off (no LLM configured or llm_critic: false)'}")
+    log(f"[critic] LLM critic {'on (' + type(llm).__name__ + ', ' + getattr(llm, 'model', '') + ')' if critic.enabled else 'off (no LLM configured or llm_critic: false)'}")
 
     # --- Planner step 0/1: acquire, load, profile
     path, req, notes = planner.acquire(req)

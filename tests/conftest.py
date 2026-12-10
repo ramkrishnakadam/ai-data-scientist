@@ -8,7 +8,7 @@ from graph import load_config
 @pytest.fixture
 def cfg(tmp_path):
     c = load_config(str(Path(__file__).resolve().parent.parent / "config.yaml"))
-    c.update(runs_dir=str(tmp_path / "runs"), cache_dir=str(tmp_path / "data"), knowledge_dir=str(tmp_path / "knowledge"), search_iterations=3, worker_timeout_seconds=300, cv_dev_repeats=1)
+    c.update(runs_dir=str(tmp_path / "runs"), cache_dir=str(tmp_path / "data"), knowledge_dir=str(tmp_path / "knowledge"), search_iterations=3, worker_timeout_seconds=300, cv_dev_repeats=1, llm_backend="none")
     return c
 
 

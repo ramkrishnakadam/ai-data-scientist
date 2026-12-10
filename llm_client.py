@@ -42,10 +42,54 @@ class AnthropicLLM(LLMClient):
         return r.content[0].text
 
 
-def get_llm() -> LLMClient:
-    if os.getenv("ANTHROPIC_API_KEY"):
+def find_claude_cli() -> str | None:
+    """The `claude` CLI: $CLAUDE_CODE_BIN, then PATH, then the newest copy bundled with the VS Code extension."""
+    import glob, re, shutil
+    if os.getenv("CLAUDE_CODE_BIN") and os.path.exists(os.environ["CLAUDE_CODE_BIN"]):
+        return os.environ["CLAUDE_CODE_BIN"]
+    if shutil.which("claude"):
+        return shutil.which("claude")
+    hits = glob.glob(os.path.expanduser("~/.vscode*/extensions/anthropic.claude-code-*/resources/native-binary/claude"))
+    ver = lambda p: [int(x) for x in re.findall(r"claude-code-(\d+)\.(\d+)\.(\d+)", p)[0]] if re.search(r"claude-code-\d+\.\d+\.\d+", p) else [0]
+    return max(hits, key=ver) if hits else None
+
+
+class ClaudeCodeLLM(LLMClient):
+    """Uses your Claude Code login (no API key): runs `claude -p` headless, with no tools, in an empty folder
+    so no project files or settings are read. Each call counts against your Claude plan's usage limits."""
+    available = True
+    def __init__(self, model: str = "sonnet", binary: str | None = None, timeout: int = 300):
+        self.binary = binary or find_claude_cli()
+        if not self.binary:
+            raise RuntimeError("Claude Code CLI not found: install it, or set CLAUDE_CODE_BIN to the `claude` binary")
+        self.model, self.timeout = model, timeout
+    def complete(self, system, prompt):
+        import subprocess, tempfile
+        env = {k: v for k, v in os.environ.items() if k != "ANTHROPIC_API_KEY"}   # use the Claude Code login
+        with tempfile.TemporaryDirectory() as cwd:
+            r = subprocess.run([self.binary, "-p", "--output-format", "json", "--model", self.model, "--max-turns", "1",
+                                "--tools", "", "--system-prompt", system],
+                               input=prompt, capture_output=True, text=True, timeout=self.timeout, cwd=cwd, env=env)
         try:
-            return AnthropicLLM()
+            out = json.loads(r.stdout)
+        except ValueError:
+            raise RuntimeError(f"claude CLI failed (exit {r.returncode}): {(r.stderr or r.stdout)[:300]}")
+        if out.get("is_error") or out.get("subtype") not in (None, "success"):
+            raise RuntimeError(f"claude CLI error: {str(out.get('result') or out)[:300]}")
+        return out.get("result", "")
+
+
+def get_llm(backend: str = "auto", model: str | None = None) -> LLMClient:
+    """backend: auto (API key, else Claude Code CLI, else none) | anthropic | claude_code | none."""
+    backend = (backend or "auto").lower()
+    if backend in ("auto", "anthropic") and os.getenv("ANTHROPIC_API_KEY"):
+        try:
+            return AnthropicLLM(**({"model": model} if model else {}))
+        except Exception:
+            pass
+    if backend in ("auto", "claude_code"):
+        try:
+            return ClaudeCodeLLM(**({"model": model} if model else {}))
         except Exception:
             pass
     return NullLLM()

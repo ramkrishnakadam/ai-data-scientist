@@ -2,37 +2,16 @@
 
 An autonomous tabular-ML pipeline. Give it a dataset (a local CSV/Parquet file, a Kaggle slug, or just a topic) and a goal such as *"predict churn, F1 ≥ 0.8"*. Four cooperating agents then plan the experiment, train and tune models, review the work against a sealed holdout, and benchmark it against public Kaggle notebooks. They iterate until the result is approved or a stop condition is reached. Every iteration produces an executed Jupyter notebook, and the approved model is saved as a reusable scikit-learn pipeline.
 
-Planner -> Worker -> Reviewer -> Benchmarker -> Reviewer (final verdict) -> publish or back to Planner.
-
 ## How the agents work together
 
 ```mermaid
-flowchart TD
-    U([User goal<br/>dataset · target · metric · threshold]) --> P
-
-    subgraph LOOP["Iteration loop (graph.py)"]
-        direction TB
-        P["🧭 Planner<br/>profile data · choose split,<br/>features, models"]
-        W["🛠️ Worker<br/>train + tune models<br/>in a sandbox (dev data only)"]
-        R1["🔍 Reviewer: pre-review<br/>leakage, baseline, tuning,<br/>standing lessons"]
-        B["📊 Benchmarker<br/>compare to public Kaggle notebooks<br/>write lessons"]
-        R2{"⚖️ Reviewer: final verdict<br/>one holdout evaluation"}
-        P -->|plan| W
-        W -->|models + metrics| R1
-        R1 -->|pre-review| B
-        B -->|benchmark| R2
-        R2 -->|REVISE: change requests| P
-    end
-
-    R2 -->|APPROVED| PUB[["📦 Publish<br/>final/model_pipeline.joblib<br/>report.md · notebooks"]]
-    R2 -->|"max iterations / 2 stalls /<br/>time budget"| F[["⛔ Stop: not approved<br/>report best attempt"]]
-
-    K[(Kaggle API)] -.-> P
-    K -.-> B
-    H[(🔒 HoldoutVault<br/>carved once)] -.->|Reviewer only| R2
-    L[(knowledge/<br/>reviewer_lessons.json)] -.->|standing lessons| R1
-    B -.->|new lessons| L
+flowchart LR
+    U([Goal + data]) --> P[Planner] --> W[Worker] --> R1[Reviewer<br/>pre-review] --> B[Benchmarker] --> R2{Reviewer<br/>verdict}
+    R2 -- revise --> P
+    R2 -- approved --> OUT([Model + report])
 ```
+
+Only the Reviewer touches the sealed holdout. Only the Planner and Benchmarker call Kaggle. The loop stops on approval, after max iterations, after two stalled iterations, or when the time budget runs out.
 
 | Agent | Reads | Produces | Must not |
 |---|---|---|---|

@@ -13,4 +13,7 @@ requests
 tqdm
 bleach
 pytest
-# optional: optuna, mlflow, langgraph, torch, anthropic
+matplotlib
+seaborn
+ipython
+# optional: anthropic (LLM critic via API key), mlflow (experiment tracking)

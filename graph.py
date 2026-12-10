@@ -6,6 +6,7 @@ from pathlib import Path
 import pandas as pd
 import yaml
 from agents.benchmarker import Benchmarker
+from agents.critic import Critic, apply_critique
 from agents.planner import Planner
 from agents.reviewer import Reviewer
 from agents.worker import Worker
@@ -50,6 +51,8 @@ def run(req: UserRequest, cfg: dict | None = None, llm: LLMClient | None = None,
     t_start = time.time()
     planner, worker = Planner(cfg, llm, kaggle), Worker(cfg)
     reviewer, bench = Reviewer(cfg, cfg["knowledge_dir"], llm), Benchmarker(cfg, cfg["knowledge_dir"], kaggle)
+    critic = Critic(cfg, llm)
+    log(f"[critic] LLM critic {'on (' + getattr(llm, 'model', '') + ')' if critic.enabled else 'off (no LLM configured or llm_critic: false)'}")
 
     # --- Planner step 0/1: acquire, load, profile
     path, req, notes = planner.acquire(req)
@@ -89,7 +92,12 @@ def run(req: UserRequest, cfg: dict | None = None, llm: LLMClient | None = None,
         for r in w.results:
             tracker.log("metrics", name=f"it{it}/{r.name}", metrics=r.metrics)
             log(f"[worker] {r.name:20s} {r.metrics.get(plan.primary_metric) if r.metrics else r.error}")
-        pre = reviewer.pre_review(plan, w, profile, req.threshold); rec.review_pre = pre
+        pre = reviewer.pre_review(plan, w, profile, req.threshold)
+        crit = critic.run(req, plan, w, pre, profile); rec.critique = crit
+        if crit.status != "skipped":
+            log(f"[critic] {crit.status}: {len(crit.concerns)} concern(s), suggested {[c.action for c in crit.suggested_changes]}, "
+                f"cancelled {[k.action for k in crit.cancelled]}" + (f", refused {len(crit.rejected)}" if crit.rejected else "") + (f" ({crit.error})" if crit.error else ""))
+        pre = apply_critique(pre, crit); rec.review_pre = pre
         bm = bench.run(req, plan, w, pre, profile); rec.benchmark = bm
         log(f"[benchmarker] status={bm.status} notebooks={len(bm.reference_notebooks)} percentile={bm.team_percentile} new_lessons={[l.id for l in bm.lessons]}")
         fin = reviewer.final_review(plan, w, pre, bm, vault, req.threshold, max_it); rec.review_final = fin

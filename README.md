@@ -6,7 +6,7 @@ An autonomous tabular-ML pipeline. Give it a dataset (a local CSV/Parquet file, 
 
 ```mermaid
 flowchart LR
-    U([Goal + data]) --> P[Planner] --> W[Worker] --> R1[Reviewer<br/>pre-review] --> B[Benchmarker] --> R2{Reviewer<br/>verdict}
+    U([Goal + data]) --> P[Planner] --> W[Worker] --> R1[Reviewer<br/>pre-review] --> C[LLM critic<br/>optional] --> B[Benchmarker] --> R2{Reviewer<br/>verdict}
     R2 -- revise --> P
     R2 -- approved --> OUT([Model + report])
 ```
@@ -74,6 +74,6 @@ Every iteration writes `iter_N/iteration_N_notebook.ipynb` in the structure of t
 - **Holdout isolation:** carved once in `graph.py`; the Worker only receives the `dev` frame. `HoldoutVault` is used only by the Reviewer and refuses a second evaluation in the same iteration.
 - **Kaggle isolation:** only Planner and Benchmarker receive `kaggle_tools`. The Benchmarker stores technique tags, scores, author and URL, never notebook code.
 - **Lessons loop:** Benchmarker writes `knowledge/reviewer_lessons.json` (candidate -> standing at >=2 citing notebooks). The Reviewer loads standing lessons on every run and raises lesson-sourced change requests that block approval until the Planner adopts the technique.
-- **LLM:** optional. Agents are deterministic; set `ANTHROPIC_API_KEY` to have an LLM polish rationale/summary text (`llm_client.py`; add a Databricks subclass later).
+- **LLM:** optional; set `ANTHROPIC_API_KEY` to turn it on. It polishes the rationale and summary text (`llm_client.py`), and runs the **LLM critic** ([agents/critic.py](agents/critic.py)), an advisory second opinion after the rule-based pre-review. The critic sees summaries only, never raw rows or the holdout. Code-enforced guardrails: its concerns are capped at `warning` so it can never block, it never touches the verdict so it can never approve, it may suggest only actions the Planner supports, and it may cancel only rule requests that don't fit the data (never leakage/split fixes, lesson or benchmarker requests, or anything while a critical finding is open). Every prompt, reply and guardrail decision is saved to `iter_N/reviewer/llm_critique.json` and summarised in the report. Turn it off with `llm_critic: false` in `config.yaml`.
 - **Databricks path:** `DataSource` and `Tracker` interfaces, sandboxed `tools/train_job.py` is a self-contained job entry point.
 - **Not built (yet):** LangGraph wrapper, PyTorch MLP (sklearn MLP is used), Optuna (random search is used), MLflow is used only if installed. `benchmarks/` suite runner not implemented.

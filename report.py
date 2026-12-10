@@ -41,6 +41,17 @@ def write_report(state: RunState, rec, best, approved: bool, path: Path):
               f"- Techniques missed: {bm.techniques_missed}; unique to team: {bm.techniques_unique_to_team}", f"- Reviewer audit: {bm.reviewer_audit.model_dump()}"]
         for n in bm.reference_notebooks: L.append(f"  - [{n.title or n.ref}]({n.url}) by {n.author}, score {n.score}")
         L += [f"  - Notes: {n}" for n in bm.notes]
+    crits = [h.critique for h in state.history if h.critique and h.critique.status != "skipped"]
+    if crits:
+        L += ["", "## LLM critic (advisory)", "_A second opinion from an LLM. It cannot approve or block; approval comes only from the rule checks and the holdout._", ""]
+        for c in crits:
+            L.append(f"**Iteration {c.iteration}** ({c.status}{', ' + c.model if c.model else ''})" + (f": {c.error}" if c.error else ""))
+            L += [f"- [{f.severity.value}] {f.check.removeprefix('llm_critic:')}: {f.evidence}" for f in c.concerns]
+            L += [f"- Suggested `{s.action}`: {s.detail}" for s in c.suggested_changes]
+            L += [f"- Cancelled rule request `{k.action}`: {k.reason}" for k in c.cancelled]
+            L += [f"- Guardrail: {r}" for r in c.rejected]
+            if c.domain_notes: L.append(f"- Notes: {c.domain_notes}")
+            L.append("")
     L += ["", "## Limitations and risks"] + [f"- [{f.severity.value}] {f.check}: {f.evidence}" for f in fin.findings if f.severity.value != "info"]
     L += ["- Hyperparameter search is a small random search; metrics are single-run, seed-dependent.", ""]
     L += ["## Reload and use", "```python", "import joblib, pandas as pd", f"pipe = joblib.load('{(Path(state.run_dir) / 'final' / 'model_pipeline.joblib')}')",

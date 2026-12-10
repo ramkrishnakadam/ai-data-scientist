@@ -71,6 +71,7 @@ def _reviewer(d: Path, rec: IterationRecord, prev: IterationRecord | None) -> st
     d.mkdir(parents=True, exist_ok=True)
     _j(d / "pre_review.json", json.loads(rec.review_pre.model_dump_json()))
     f = rec.review_final; _j(d / "final_review.json", json.loads(f.model_dump_json()))
+    if rec.critique and rec.critique.status != "skipped": _j(d / "llm_critique.json", json.loads(rec.critique.model_dump_json()))
     cur = {(x.check, x.severity.value) for x in f.findings if x.severity.value != "info"}
     old = {(x.check, x.severity.value) for x in prev.review_final.findings if x.severity.value != "info"} if prev else set()
     L = [f"# Reviewer: iteration {rec.iteration}", "", f"- **Verdict: {f.verdict.value}**; meets criteria: {f.meets_criteria}; best model `{f.best_model}`, validation {_fmt(f.validation_metric)}",

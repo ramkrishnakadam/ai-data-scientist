@@ -685,6 +685,12 @@ def build(state: RunState, rec: IterationRecord, prev: IterationRecord | None, r
         nb.md("### Change requests sent to the Planner for the next iteration\n\n" + "\n".join(f"- `{c.action}` (from {c.source}): {c.detail}" for c in fin.change_requests))
     else:
         nb.md("### Change requests\n\nNone.")
+    if (cr := rec.critique) and cr.status != "skipped":
+        body = [f"*Advisory second opinion from an LLM ({cr.model or 'model'}); it cannot approve or block. Status: `{cr.status}`.*"] + ([f"Error: {cr.error}"] if cr.error else [])
+        body += [f"- **{f.severity.value}** {f.check.removeprefix('llm_critic:')}: {f.evidence}" for f in cr.concerns]
+        body += [f"- Suggested `{s.action}`: {s.detail}" for s in cr.suggested_changes] + [f"- Cancelled rule request `{k.action}`: {k.reason}" for k in cr.cancelled]
+        body += [f"- Guardrail: {r}" for r in cr.rejected] + ([f"\n**Domain notes.** {cr.domain_notes}"] if cr.domain_notes else [])
+        nb.md("### LLM critic\n\n" + "\n".join(body))
     if fin.lessons_applied: nb.md(f"### Standing lessons applied by the Reviewer\n\n" + "\n".join(f"- `{l}`" for l in fin.lessons_applied))
     nb.md(f"## Benchmarker (status: `{bm.status}`)")
     if bm.status == "ok":

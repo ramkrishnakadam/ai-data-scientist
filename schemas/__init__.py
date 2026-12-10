@@ -195,11 +195,40 @@ class BenchmarkReport(BaseModel):
     notes: list[str] = []
 
 
+class CancelRequest(BaseModel):
+    action: str                    # action code of a rule-based change request the critic thinks does not fit
+    reason: str
+
+
+class Critique(BaseModel):
+    """What the LLM critic returns. Advisory only: it can never approve, block, or see the holdout."""
+    concerns: list[Finding] = []
+    suggested_changes: list[ChangeRequest] = []
+    cancel: list[CancelRequest] = []
+    domain_notes: str = ""
+
+
+class CritiqueRecord(BaseModel):
+    """The critique after code-enforced guardrails, plus what was dropped and why (for audit)."""
+    iteration: int
+    status: Literal["ok", "skipped", "error"] = "ok"
+    model: str = ""
+    concerns: list[Finding] = []
+    suggested_changes: list[ChangeRequest] = []
+    cancelled: list[CancelRequest] = []
+    rejected: list[str] = []       # guardrail decisions: dropped actions, refused cancellations, capped severities
+    domain_notes: str = ""
+    error: str = ""
+    prompt: str = ""
+    raw_response: str = ""
+
+
 class IterationRecord(BaseModel):
     iteration: int
     plan: Plan
     worker: Optional[WorkerOutput] = None
     review_pre: Optional[ReviewerOutput] = None
+    critique: Optional[CritiqueRecord] = None
     benchmark: Optional[BenchmarkReport] = None
     review_final: Optional[ReviewerOutput] = None
     plan_diff: list[str] = []

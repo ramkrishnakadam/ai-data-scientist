@@ -15,3 +15,4 @@ cache_dir: data
 runs_dir: runs
 knowledge_dir: knowledge
 iteration_notebooks: true   # write a template-style notebook for every iteration
+llm_critic: true            # advisory LLM second opinion each iteration; only runs when ANTHROPIC_API_KEY is set
